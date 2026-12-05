@@ -8,7 +8,8 @@
 # All options: docs/configuration.md
 services:
   homevault:
-    build: .
+    # The newest release. Update with: docker compose -f docker-compose.nas.yml pull, then up -d
+    image: ghcr.io/jnanadarshan/homevault:latest
     container_name: homevault
     restart: unless-stopped
     ports:

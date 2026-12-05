@@ -54,6 +54,6 @@
 ├── mkdocs.yml               documentation website configuration
 ├── scripts/                 dev/start helpers, versioning and release tooling
 ├── Dockerfile               the all-in-one production image
-├── docker-compose.yml       production-style compose (builds locally)
+├── docker-compose.yml       production-style compose (published image)
 └── Makefile                 build, run, version and release targets
 ```

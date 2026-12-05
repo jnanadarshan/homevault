@@ -73,8 +73,7 @@ the data folder and initialises the database.
 If HomeVault has to mount the share itself, use
 [docker-compose.nas.yml](https://github.com/jnanadarshan/homevault/blob/main/docker-compose.nas.yml)
 instead of the file above. It is a complete compose file; change the data volume
-mapping. It builds from a checkout of the repository; to use the published image,
-replace `build: .` with `image: ghcr.io/jnanadarshan/homevault:latest`. Then run:
+mapping. It uses the published image. Then run:
 
 ```bash
 docker compose -f docker-compose.nas.yml up -d

@@ -110,10 +110,10 @@ docker-repush:
 	@echo "Stopping and removing existing container (if any)..."
 	@docker compose stop homevault || true
 	@docker rm -f homevault-app > /dev/null 2>&1 || true
-	@echo "Rebuilding docker image for service 'homevault'..."
-	@docker compose build --no-cache homevault
+	@echo "Rebuilding the image from this checkout..."
+	@docker build --no-cache --build-arg VERSION=$(VERSION) -t ghcr.io/jnanadarshan/homevault:latest .
 	@echo "Starting service 'homevault'..."
-	@docker compose up -d --force-recreate --remove-orphans homevault
+	@docker compose up -d --pull never --force-recreate --remove-orphans homevault
 	@echo "docker-repush complete."
 
 docker:
