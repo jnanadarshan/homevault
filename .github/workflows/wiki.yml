@@ -1,0 +1,70 @@
+name: Wiki
+
+# Publishes docs/ and wiki/ to the GitHub wiki. The wiki's git repository only
+# exists after its first page has been created once in the web interface.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "docs/**"
+      - "wiki/**"
+      - CHANGELOG.md
+      - scripts/build-wiki.py
+      - .github/workflows/wiki.yml
+  pull_request:
+    paths:
+      - "docs/**"
+      - "wiki/**"
+      - scripts/build-wiki.py
+      - .github/workflows/wiki.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/build-wiki.py .wiki-build
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiki
+          path: .wiki-build
+          include-hidden-files: true
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: wiki
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wiki
+          path: pages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          if ! git -c http.extraheader="$auth" clone --depth 1 \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.wiki.git" wiki; then
+            echo "::error::Wiki not found. Create its first page once under the Wiki tab, then re-run."
+            exit 1
+          fi
+          # The repository is the source: pages removed there are removed here.
+          find wiki -maxdepth 1 -name '*.md' -delete
+          cp pages/*.md wiki/
+          cd wiki
+          git add -A
+          if git diff --cached --quiet; then echo "Wiki is up to date."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: sync wiki from $GITHUB_SHA"
+          git -c http.extraheader="$auth" push

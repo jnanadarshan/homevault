@@ -11,7 +11,8 @@
 **[Documentation](https://jnanadarshan.github.io/homevault/)** ·
 [Quick start](https://jnanadarshan.github.io/homevault/getting-started/quick-start/) ·
 [User guide](https://jnanadarshan.github.io/homevault/guide/concepts/) ·
-[API](https://jnanadarshan.github.io/homevault/api-overview/)
+[API](https://jnanadarshan.github.io/homevault/api-overview/) ·
+[Wiki](https://github.com/jnanadarshan/homevault/wiki)
 
 ![HomeVault dashboard](docs/assets/screenshots/dashboard.png)
 
@@ -109,6 +110,20 @@ General → Test Data → Populate Test Data**.
 | Something not working | [Troubleshooting](https://jnanadarshan.github.io/homevault/troubleshooting/) |
 
 The documentation sources live in [docs/](docs/).
+
+## Wiki
+
+The same guides are on the [GitHub wiki](https://github.com/jnanadarshan/homevault/wiki):
+
+| Section | Pages |
+|---|---|
+| Get started | [Quick start](https://github.com/jnanadarshan/homevault/wiki/Quick-start) · [Installation](https://github.com/jnanadarshan/homevault/wiki/Installation) · [HTTPS](https://github.com/jnanadarshan/homevault/wiki/HTTPS-and-reverse-proxies) · [First-time setup](https://github.com/jnanadarshan/homevault/wiki/First-time-setup) · [Configuration](https://github.com/jnanadarshan/homevault/wiki/Configuration) |
+| User guide | [Core concepts](https://github.com/jnanadarshan/homevault/wiki/Core-concepts) · [Items and photos](https://github.com/jnanadarshan/homevault/wiki/Items-and-photos) · [Finding things](https://github.com/jnanadarshan/homevault/wiki/Finding-things) · [Audits](https://github.com/jnanadarshan/homevault/wiki/Audits-and-missing-things) |
+| Operations | [Backups and restore](https://github.com/jnanadarshan/homevault/wiki/Backups-and-restore) · [Security](https://github.com/jnanadarshan/homevault/wiki/Security-model) · [Troubleshooting](https://github.com/jnanadarshan/homevault/wiki/Troubleshooting) · [FAQ](https://github.com/jnanadarshan/homevault/wiki/FAQ) |
+| API and project | [REST API](https://github.com/jnanadarshan/homevault/wiki/REST-API-reference) · [Architecture](https://github.com/jnanadarshan/homevault/wiki/Architecture) · [Development](https://github.com/jnanadarshan/homevault/wiki/Development) |
+
+Wiki pages are generated from [docs/](docs/) and [wiki/](wiki/) by
+`scripts/build-wiki.py`, so make changes there rather than in the wiki editor.
 
 ## Development
 
