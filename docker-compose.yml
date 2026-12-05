@@ -1,0 +1,38 @@
+# All options: docs/configuration.md
+services:
+  homevault:
+    build: .
+    container_name: homevault
+    restart: unless-stopped
+    ports:
+      - "5959:5959"
+    volumes:
+      # Left side: any folder on the host (database, images, backups), e.g.
+      #   /home/youruser/appdata/homevault:/homevault
+      - ./data:/homevault
+      - /etc/localtime:/etc/localtime:ro  # time zone for backup schedules
+    # PUID/PGID: owner of the files in the data folder (run `id` for yours).
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - LOG_LEVEL=warn
+
+    # Hardening. Never use "privileged: true"; for NAS mounts see docker-compose.nas.yml.
+    cap_drop: [ALL]
+    cap_add:  # start-up supervisor only
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+      - KILL
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp, /run, /data/backups]
+    pids_limit: 256
+
+    # Limits sized for a Raspberry Pi
+    mem_limit: 1g
+    cpus: 2
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

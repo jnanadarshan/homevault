@@ -1,0 +1,108 @@
+site_name: HomeVault
+site_description: A self-hosted home inventory that tells you what you own and exactly where it is.
+site_url: https://jnanadarshan.github.io/homevault/
+repo_url: https://github.com/jnanadarshan/homevault
+repo_name: jnanadarshan/homevault
+edit_uri: edit/main/docs/
+copyright: HomeVault is free software under the GNU AGPL v3.0
+
+# The site is built with Zensical, which reads this file.
+theme:
+  name: material
+  variant: classic
+  favicon: assets/favicon.png
+  font: false # use system fonts; no requests to Google Fonts
+  icon:
+    logo: material/home-variant-outline
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
+
+validation:
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Features: features.md
+  - Get started:
+      - Quick start: getting-started/quick-start.md
+      - Installation: getting-started/installation.md
+      - HTTPS and reverse proxies: getting-started/https.md
+      - First-time setup: getting-started/first-setup.md
+      - Configuration: configuration.md
+  - User guide:
+      - Core concepts: guide/concepts.md
+      - Items and photos: guide/items.md
+      - Barcodes, QR codes and labels: guide/scanning.md
+      - Finding things: guide/search.md
+      - Audits and missing things: guide/audits.md
+      - Segments, categories and tags: guide/organising.md
+      - Stock, expiry and floor plans: guide/stock-and-floor-plans.md
+      - Import, export and Master Data: guide/data.md
+      - Phone app and offline use: guide/mobile.md
+  - Operations:
+      - Backups & restore: backups.md
+      - Security model: security.md
+      - SSD and SD card wear: SSD_OPTIMIZATION.md
+      - Troubleshooting: troubleshooting.md
+      - FAQ: faq.md
+  - API:
+      - Overview: api-overview.md
+      - Reference: API.md
+      - OpenAPI explorer: api-explorer.md
+  - Project:
+      - Architecture: development/architecture.md
+      - Development: development/setup.md
+      - Contributing and releases: development/contributing.md
+      - Changelog: changelog.md

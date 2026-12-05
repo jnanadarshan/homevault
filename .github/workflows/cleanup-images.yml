@@ -1,0 +1,37 @@
+name: Clean up old images
+
+# Runs after every release. It can also be started by hand, where "dry run"
+# only lists what would be deleted.
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: Number of releases to keep
+        default: '5'
+      dry_run:
+        description: Only list what would be deleted
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Delete old image versions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete old versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          # After a release, change the number of releases kept here or with the
+          # repository variable KEEP_RELEASES.
+          KEEP: ${{ inputs.keep || vars.KEEP_RELEASES || '5' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: ./scripts/ghcr-cleanup.sh

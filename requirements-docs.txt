@@ -1,0 +1,4 @@
+# Documentation website. Zensical is young, so its version is pinned: upgrade
+# on purpose, and check the site afterwards.
+zensical==0.1.5
+pymdown-extensions==13.1.2

@@ -1,0 +1,53 @@
+# HomeVault with built-in SMB/NFS mounting. A complete file: use it instead of
+# docker-compose.yml, and change only the data folder under "volumes".
+#   docker compose -f docker-compose.nas.yml up -d
+#
+# Prefer mounting the share on the host under /mnt/nas and choosing the "Local"
+# type in HomeVault, which needs only docker-compose.yml. See docs/security.md.
+# Turn on a login (Settings → Security) before setting up a mount.
+# All options: docs/configuration.md
+services:
+  homevault:
+    build: .
+    container_name: homevault
+    restart: unless-stopped
+    ports:
+      - "5959:5959"
+    volumes:
+      # Left side: any folder on the host (database, images, backups), e.g.
+      #   /home/youruser/appdata/homevault:/homevault
+      - ./data:/homevault
+      - /etc/localtime:/etc/localtime:ro  # time zone for backup schedules
+    # PUID/PGID: owner of the files in the data folder (run `id` for yours).
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - LOG_LEVEL=warn
+      - NAS_MOUNT=true
+
+    # Hardening. Never use "privileged: true": it is not needed.
+    # The last three capabilities are for a separate root helper that mounts
+    # shares; the web app and API get none.
+    cap_drop: [ALL]
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+      - KILL
+      - SYS_ADMIN
+      - DAC_READ_SEARCH
+      - SETPCAP
+    # Docker's default AppArmor profile forbids mounting. Remove
+    # "apparmor:unconfined" on hosts without AppArmor.
+    security_opt: ["no-new-privileges:true", "apparmor:unconfined"]
+    read_only: true
+    tmpfs: [/tmp, /run, /data/backups]
+    pids_limit: 256
+
+    # Limits sized for a Raspberry Pi
+    mem_limit: 1g
+    cpus: 2
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

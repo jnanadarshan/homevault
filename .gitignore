@@ -1,0 +1,67 @@
+# General
+.DS_Store
+*.log
+*.tmp
+.env*
+!.env.example
+*.pem
+
+# Frontend (Next.js / Node)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.vercel/
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/.pnpm-debug.log*
+frontend/.pnp
+frontend/.pnp.*
+frontend/.yarn/*
+!frontend/.yarn/patches
+!frontend/.yarn/plugins
+!frontend/.yarn/releases
+!frontend/.yarn/versions
+frontend/coverage/
+
+# Backend (Go)
+backend/homevault-server
+backend/server
+backend/vendor/
+backend/*.test
+backend/data/
+
+# Docker
+certs/
+data/db/
+.DS_Store
+
+# Never commit backups, databases or compiled binaries
+*.zip
+*.db
+*.db-shm
+*.db-wal
+*.bak
+/data/
+backend/nwshared/
+backend/homevault-backend
+
+# Machine-specific compose file (local paths)
+docker-compose.local.yml
+
+# Documentation website build output
+/site/
+/.cache/
+.venv-docs/
+docs/assets/swagger-ui/
+
+# Local-only files: private infrastructure details and internal planning notes
+Makefile.local
+scripts/gitea-prune.sh
+VERSION_MANAGEMENT.md
+IMPROVEMENTS.md
+DB_HIERARCHY_ANALYSIS.md
+HomeVault_Requirements_Architecture.md

@@ -1,0 +1,5 @@
+# Local data and build output stay out of the build context.
+data
+**/.env*
+**/*.db
+**/*.zip

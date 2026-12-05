@@ -1,0 +1,71 @@
+name: Dependency scan
+
+# Weekly, so newly published advisories surface without a commit. Findings are
+# filed as an issue; an open one gets a comment instead of a duplicate.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scan:
+    name: Scan and report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+          check-latest: true
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Scan Go dependencies
+        id: go
+        working-directory: backend
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          go run golang.org/x/vuln/cmd/govulncheck@latest ./... 2>&1 | tee "$RUNNER_TEMP/go.txt"
+      - name: Scan npm dependencies
+        id: npm
+        working-directory: frontend
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npm ci --ignore-scripts
+          npm audit --omit=dev --audit-level=high 2>&1 | tee "$RUNNER_TEMP/npm.txt"
+      - name: File an issue
+        if: steps.go.outcome == 'failure' || steps.npm.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GO_RESULT: ${{ steps.go.outcome }}
+          NPM_RESULT: ${{ steps.npm.outcome }}
+        run: |
+          report="$RUNNER_TEMP/report.md"
+          {
+            echo "The dependency scan failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            for part in go npm; do
+              result=$GO_RESULT; [ "$part" = npm ] && result=$NPM_RESULT
+              [ "$result" = failure ] || continue
+              printf '\n### %s\n\n```text\n' "$part"
+              tail -c 20000 "$RUNNER_TEMP/$part.txt"
+              printf '\n```\n'
+            done
+          } > "$report"
+          gh label create vulnerability --color B60205 --description "Vulnerable dependency" --force
+          open=$(gh issue list --label vulnerability --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file "$report"
+          else
+            gh issue create --title "Vulnerable dependencies found" --label vulnerability --body-file "$report"
+          fi
+      - name: Fail the run
+        if: steps.go.outcome == 'failure' || steps.npm.outcome == 'failure'
+        run: exit 1

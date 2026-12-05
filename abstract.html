@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abstract SVG Placeholder Cards</title>
+  <style>
+    /* Reset and Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8f9fa;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative Background Elements (Outside the cards) */
+    .bg-shape {
+      position: absolute;
+      z-index: 0;
+    }
+
+    .bg-ring {
+      width: 400px;
+      height: 400px;
+      border: 60px solid #4f46e5;
+      border-radius: 50%;
+      bottom: -150px;
+      left: -100px;
+      opacity: 0.9;
+    }
+
+    .bg-diamonds {
+      top: -50px;
+      right: -50px;
+      width: 300px;
+      height: 300px;
+      display: flex;
+    }
+
+    /* Container for the Cards */
+    .card-container {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+      z-index: 1;
+      padding: 40px;
+    }
+
+    /* Base Card Styling */
+    .card {
+      width: 300px;
+      height: 450px;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      color: white;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Card Specific Gradients */
+    .card-blue {
+      background: linear-gradient(135deg, #1d4ed8 0%, #8b5cf6 100%);
+    }
+
+    .card-orange {
+      background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+    }
+
+    .card-teal {
+      background: linear-gradient(135deg, #0d9488 0%, #3b82f6 100%);
+    }
+
+    /* Abstract SVG Positioning */
+    .abstract-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      z-index: 1;
+    }
+
+    /* Card Content Styling */
+    .card-content {
+      position: relative;
+      z-index: 2;
+      padding: 30px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-text {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.8;
+      margin-bottom: 5px;
+    }
+
+    .main-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: auto;
+    }
+
+    .card-footer {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .footer-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .footer-text {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-shape bg-ring"></div>
+  <svg class="bg-shape bg-diamonds" viewBox="0 0 200 200">
+    <rect x="50" y="50" width="80" height="80" transform="rotate(45 90 90)" fill="none" stroke="#fcd34d" stroke-width="20" />
+    <rect x="100" y="20" width="80" height="80" transform="rotate(45 140 60)" fill="#fbbf24" />
+  </svg>
+
+  <div class="card-container">
+
+    <div class="card card-blue">
+      <svg class="abstract-svg" viewBox="0 0 1000 400" preserveAspectRatio="none">
+        <polygon points="0,250 300,100 600,200 1000,50 1000,400 0,400" fill="rgba(255, 255, 255, 0.05)" />
+        <polygon points="0,300 250,150 550,280 1000,120 1000,400 0,400" fill="rgba(255, 255, 255, 0.08)" />
+        <polygon points="0,400 400,200 700,320 1000,180 1000,400 0,400" fill="rgba(255, 255, 255, 0.12)" />
+        <rect x="200" y="80" width="80" height="12" rx="6" fill="rgba(255, 255, 255, 0.15)" />
+        <rect x="300" y="110" width="50" height="12" rx="6" fill="rgba(255, 255, 255, 0.1)" />
+      </svg>
+      <div class="card-content">
+        <div>
+          <div class="header-text">consecutive days</div>
+          <div class="main-title">4 Days</div>
+        </div>
+        <div class="card-footer">
+          <div class="footer-title">Progress</div>
+          <div class="footer-text">Keep up the momentum. You are on a streak!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-orange">
+      <svg class="abstract-svg" viewBox="0 0 1000 400" preserveAspectRatio="none" style="height: 100%;">
+        <polygon points="0,0 1000,400 0,400" fill="rgba(255, 255, 255, 0.05)" />
+        <polygon points="0,200 1000,400 0,400" fill="rgba(255, 255, 255, 0.08)" />
+        <polygon points="0,300 600,400 0,400" fill="rgba(255, 255, 255, 0.12)" />
+      </svg>
+      <div class="card-content">
+        <div>
+          <div class="header-text">Total Score</div>
+          <div class="main-title">8,240</div>
+        </div>
+        <div class="card-footer">
+          <div class="footer-title">Leaderboard</div>
+          <div class="footer-text">You are currently ranked #45 in your tier.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-teal">
+      <svg class="abstract-svg" viewBox="0 0 1000 400" preserveAspectRatio="none" style="height: 50%;">
+        <path d="M0,150 C300,300 700,0 1000,150 L1000,400 L0,400 Z" fill="rgba(255, 255, 255, 0.06)" />
+        <path d="M0,250 C400,100 600,350 1000,200 L1000,400 L0,400 Z" fill="rgba(255, 255, 255, 0.1)" />
+        <path d="M0,350 C300,250 800,400 1000,300 L1000,400 L0,400 Z" fill="rgba(255, 255, 255, 0.15)" />
+      </svg>
+      <div class="card-content">
+        <div>
+          <div class="header-text">Agility Points</div>
+          <div class="main-title">+120</div>
+        </div>
+        <div class="card-footer">
+          <div class="footer-title">Bonus Unlocked</div>
+          <div class="footer-text">Checking in 7 days unlocks extra rewards.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

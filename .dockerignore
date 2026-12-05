@@ -1,0 +1,17 @@
+# Keep secrets, data and local build output out of the build context.
+.git
+**/.env*
+**/*.pem
+**/*.key
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.zip
+**/node_modules
+**/.next
+data
+backend/data
+Makefile.local
+site
+.cache
+.venv-docs

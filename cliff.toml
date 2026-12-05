@@ -1,0 +1,83 @@
+# cliff.toml — CHANGELOG.md generation for HomeVault.
+#
+# Consumed by `scripts/gen-changelog.sh` (see `make changelog`). Output follows
+# the Keep a Changelog format (https://keepachangelog.com/) and groups commits
+# by Conventional Commit type (https://www.conventionalcommits.org/).
+#
+# Release boundaries are git tags matching `v[0-9]*` — commits made after the
+# newest tag land under [Unreleased].
+#
+# Group headings carry an `<!-- N -->` sort prefix so they render in Keep a
+# Changelog order rather than alphabetically; the template strips it.
+
+[changelog]
+header = """
+# Changelog
+
+All notable changes to HomeVault are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+Generated from the git history by `make changelog` — edit the commit messages,
+not this file.
+"""
+
+body = """
+
+{% if version -%}
+## [{{ version | trim_start_matches(pat="v") }}] — {{ timestamp | date(format="%Y-%m-%d") }}
+{% else -%}
+## [Unreleased]
+{% endif -%}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim | upper_first }}
+{% for commit in commits %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }}{% if commit.breaking %} **[BREAKING]**{% endif %} (`{{ commit.id | truncate(length=7, end="") }}`)
+{%- endfor %}
+{% endfor %}
+"""
+
+footer = ""
+trim = true
+
+[git]
+conventional_commits = true
+# Changelog entries are one line each: drop everything after the subject so a
+# long commit body does not spill into the list.
+commit_preprocessors = [
+  { pattern = "(?s)\r?\n.*", replace = "" },
+]
+# Keep non-conventional commits: most of this repo's history predates the
+# convention, and dropping it would leave large gaps in the changelog.
+filter_unconventional = false
+split_commits = false
+protect_breaking_commits = true
+filter_commits = false
+tag_pattern = "v[0-9]*"
+topo_order = false
+sort_commits = "newest"
+
+commit_parsers = [
+  # Noise: version-bump bookkeeping and merge commits.
+  { message = "^chore\\(release\\)", skip = true },
+  { message = "^chore: (bump|update) version", skip = true },
+  { message = "^Merge (branch|pull request|remote-tracking)", skip = true },
+
+  { message = "^feat", group = "<!-- 0 -->Added" },
+  { message = "^fix", group = "<!-- 1 -->Fixed" },
+  { message = "^refactor", group = "<!-- 2 -->Changed" },
+  { message = "^perf", group = "<!-- 3 -->Performance" },
+  { message = "^security", group = "<!-- 4 -->Security" },
+  { message = "^docs", group = "<!-- 5 -->Documentation" },
+  { message = "^test", group = "<!-- 6 -->Testing" },
+  { message = "^(chore|build|ci|style)", group = "<!-- 7 -->Maintenance" },
+  { message = "^revert", group = "<!-- 8 -->Reverted" },
+
+  # Everything else — free-form subjects from before Conventional Commits.
+  { message = ".*", group = "<!-- 9 -->Other" },
+]
+
+[bump]
+features_always_bump_minor = true
+breaking_always_bump_major = true

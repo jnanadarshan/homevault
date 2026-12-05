@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# .githooks/pre-commit
+# Lints the staged files, then bumps the patch version and regenerates CHANGELOG.md.
+# Activated via:  make install-hooks
+# Skip when needed:  git commit --no-verify
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+# Skip auto-bump for CI commits (message contains [skip ci]).
+if grep -qiF '[skip ci]' "${REPO_ROOT}/.git/COMMIT_EDITMSG" 2>/dev/null; then
+  exit 0
+fi
+
+"$REPO_ROOT/scripts/lint-staged.sh"
+
+new_version="$("$REPO_ROOT/scripts/bump-version.sh" patch)"
+git add "$REPO_ROOT/VERSION" "$REPO_ROOT/frontend/version.ts" "$REPO_ROOT/frontend/package.json"
+echo "[pre-commit] Version bumped to ${new_version}"
+
+# Regenerate the changelog from git history so it stays current with every
+# commit rather than only at release time. Requires git-cliff; if it isn't
+# installed, warn and skip rather than blocking the commit.
+if command -v git-cliff >/dev/null 2>&1; then
+  if "$REPO_ROOT/scripts/gen-changelog.sh" >/dev/null; then
+    git add "$REPO_ROOT/CHANGELOG.md"
+    echo "[pre-commit] CHANGELOG.md regenerated"
+  else
+    echo "[pre-commit] warning: changelog generation failed, skipping" >&2
+  fi
+else
+  echo "[pre-commit] warning: git-cliff not installed, skipping changelog regeneration (brew install git-cliff)" >&2
+fi

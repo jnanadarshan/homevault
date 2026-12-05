@@ -1,0 +1,8 @@
+.hv-hero { text-align: center; padding: 1.5rem 0 .5rem; }
+.hv-hero h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: .4rem; }
+.hv-hero p { font-size: 1.05rem; max-width: 36rem; margin: .6rem auto; }
+img.hv-shot, .hv-shot img { border-radius: .6rem; border: 1px solid var(--md-default-fg-color--lightest); box-shadow: var(--md-shadow-z2); }
+.hv-phones { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.hv-phones img { width: 12rem; }
+/* Swagger UI is drawn for a light page, in either colour scheme. */
+.hv-swagger { background: #fff; color-scheme: light; border-radius: .6rem; padding: .2rem .6rem; }
