@@ -53,18 +53,25 @@ jobs:
     needs: version
     uses: ./.github/workflows/ci.yml
 
-  image:
-    name: Build and push image (multi-arch)
+  # Each platform is built on a runner of its own architecture. Under QEMU
+  # emulation, Node crashes with "Illegal instruction" and the build hangs.
+  build:
+    name: Build image (${{ matrix.arch }})
     needs: [ version, checks ]
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -76,13 +83,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push multi-arch image
+      # Pushed without a tag; the next job puts both platforms under one.
+      - name: Build and push by digest
+        id: push
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/homevault,push-by-digest=true,name-canonical=true,push=true
           # Without build attestations the package holds only the two platform
           # images behind each tag, and no "unknown/unknown" entries.
           provenance: false
@@ -91,15 +100,62 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ needs.version.outputs.version }}
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/homevault:${{ needs.version.outputs.version }}
-            ${{ needs.version.outputs.is_latest == 'true' && format('ghcr.io/{0}/homevault:latest', github.repository_owner) || '' }}
+
+      - name: Save the digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          mkdir digests
+          touch "digests/${DIGEST#sha256:}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digest-${{ matrix.arch }}
+          path: digests/*
+          if-no-files-found: error
+          # Long enough to re-run a failed publish job.
+          retention-days: 7
+
+  image:
+    name: Publish the multi-arch tag
+    needs: [ version, build ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/homevault
+      VERSION: ${{ needs.version.outputs.version }}
+      IS_LATEST: ${{ needs.version.outputs.is_latest }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: digests
+          pattern: digest-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag the platform images
+        run: |
+          tags=(-t "$IMAGE:$VERSION")
+          if [ "$IS_LATEST" = "true" ]; then tags+=(-t "$IMAGE:latest"); fi
+          sources=()
+          for digest in digests/*; do sources+=("$IMAGE@sha256:${digest##*/}"); done
+          docker buildx imagetools create "${tags[@]}" "${sources[@]}"
 
       - name: Check both platforms are in the tag
-        env:
-          IMAGE: ghcr.io/${{ github.repository_owner }}/homevault:${{ needs.version.outputs.version }}
         run: |
-          platforms="$(docker buildx imagetools inspect --raw "$IMAGE" \
+          platforms="$(docker buildx imagetools inspect --raw "$IMAGE:$VERSION" \
             | jq -r '.manifests[].platform | "\(.os)/\(.architecture)"')"
           echo "$platforms"
           for wanted in linux/amd64 linux/arm64; do
