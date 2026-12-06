@@ -10,7 +10,7 @@ import { PlaceholderWithIcon } from "@/components/placeholder-with-icon";
 import { api, Container, Floor, Item } from "@/lib/api";
 import { ImageUpload } from "@/components/image-upload";
 import { IconPicker } from "@/components/icon-picker";
-import { iconifySvgUrl } from "@/lib/iconify";
+import { IconifyIcon } from "@/components/iconify-icon";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarcodeScanner } from "@/components/barcode-scanner";
@@ -338,7 +338,7 @@ export default function ContainerDetailPage() {
                                 <div className="flex items-center gap-3">
                                     {editContainer.icon ? (
                                         <div className="h-10 w-10 rounded-lg bg-indigo-500 flex items-center justify-center shadow-sm">
-                                            <img src={iconifySvgUrl(editContainer.icon, { color: "white", height: 24 })} alt="" width={24} height={24} />
+                                            <IconifyIcon icon={editContainer.icon} size={24} className="text-white" />
                                         </div>
                                     ) : (
                                         <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center border border-dashed border-border">

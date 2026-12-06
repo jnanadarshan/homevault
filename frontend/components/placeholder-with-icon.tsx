@@ -3,7 +3,8 @@
 import { useEffect, useState, memo } from "react";
 import { ItemPlaceholder } from "@/components/item-placeholder";
 import { Package } from "lucide-react";
-import { iconifySvgUrl, autoSelectIcon } from "@/lib/iconify";
+import { autoSelectIcon } from "@/lib/iconify";
+import { IconifyIcon } from "@/components/iconify-icon";
 import { cn } from "@/lib/utils";
 
 interface PlaceholderWithIconProps {
@@ -45,27 +46,18 @@ export const PlaceholderWithIcon = memo(function PlaceholderWithIcon({
     return () => { cancelled = true; };
   }, [name, explicitIcon]);
 
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const url = resolvedIcon ? iconifySvgUrl(resolvedIcon, { color: "white", height: iconSize }) : null;
+  const fallback = <Package width={iconSize} height={iconSize} className="text-white opacity-80" />;
 
   return (
     <div className={cn("relative overflow-hidden", className)}>
       <ItemPlaceholder seed={seed} className="absolute inset-0" />
-      {url && url === failedUrl && (
+      {resolvedIcon && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <Package width={iconSize} height={iconSize} className="text-white opacity-80" />
-        </div>
-      )}
-      {url && url !== failedUrl && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <img
-            src={url}
-            alt=""
-            onError={() => setFailedUrl(url)}
-            width={iconSize}
-            height={iconSize}
-            className="opacity-80 drop-shadow-lg"
-            loading="lazy"
+          <IconifyIcon
+            icon={resolvedIcon}
+            size={iconSize}
+            fallback={fallback}
+            className="text-white opacity-80 drop-shadow-lg"
           />
         </div>
       )}

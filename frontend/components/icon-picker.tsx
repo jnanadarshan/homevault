@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { searchIcons, iconifySvgUrl } from "@/lib/iconify";
+import { searchIcons } from "@/lib/iconify";
+import { IconifyIcon } from "@/components/iconify-icon";
 import { Search, X, Sparkles } from "lucide-react";
 
 interface IconPickerProps {
@@ -96,23 +97,23 @@ function IconPickerForm({ onOpenChange, value, onSelect, suggestion }: IconPicke
             />
           </div>
 
-          {/* Current selection preview */}
-          {selected && (
-            <div className="flex items-center gap-3 p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800">
-              <div className="h-10 w-10 rounded-lg bg-indigo-500 flex items-center justify-center">
-                <img
-                  src={iconifySvgUrl(selected, { color: "white", height: 24 })}
-                  alt=""
-                  width={24}
-                  height={24}
-                />
-              </div>
-              <span className="text-sm font-mono text-indigo-700 dark:text-indigo-300 flex-1 truncate">{selected}</span>
-              <button onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          )}
+          {/* Current selection preview. The row is always rendered at a fixed height so
+              picking an icon never shifts the grid under the pointer (which dropped clicks). */}
+          <div className="flex h-14 items-center gap-3 p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800">
+            {selected ? (
+              <>
+                <div className="h-10 w-10 shrink-0 rounded-lg bg-indigo-500 flex items-center justify-center">
+                  <IconifyIcon icon={selected} size={24} className="text-white" />
+                </div>
+                <span className="text-sm font-mono text-indigo-700 dark:text-indigo-300 flex-1 truncate">{selected}</span>
+                <button type="button" onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground">
+                  <X className="h-4 w-4" />
+                </button>
+              </>
+            ) : (
+              <span className="text-sm text-muted-foreground px-1">No icon selected</span>
+            )}
+          </div>
 
           <ScrollArea className="h-72 rounded-xl border border-border">
             {loading ? (
@@ -129,6 +130,8 @@ function IconPickerForm({ onOpenChange, value, onSelect, suggestion }: IconPicke
                 {results.map((icon) => (
                   <button
                     key={icon}
+                    aria-pressed={selected === icon}
+                    type="button"
                     onClick={() => setSelected(icon)}
                     title={icon}
                     className={cn(
@@ -138,14 +141,7 @@ function IconPickerForm({ onOpenChange, value, onSelect, suggestion }: IconPicke
                         : "border-transparent"
                     )}
                   >
-                    <img
-                      src={iconifySvgUrl(icon, { color: "#6366f1", height: 28 })}
-                      alt={icon}
-                      width={28}
-                      height={28}
-                      loading="lazy"
-                      className="dark:invert dark:brightness-200"
-                    />
+                    <IconifyIcon icon={icon} size={28} className="text-indigo-500 dark:text-indigo-300 pointer-events-none" />
                   </button>
                 ))}
               </div>

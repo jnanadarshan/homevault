@@ -27,7 +27,7 @@ import { Tag } from "@/lib/api";
 import { BarcodeScanner } from "@/components/barcode-scanner";
 import { ImageCropDialog } from "@/components/image-crop-dialog";
 import { IconPicker } from "@/components/icon-picker";
-import { iconifySvgUrl } from "@/lib/iconify";
+import { IconifyIcon } from "@/components/iconify-icon";
 import { RequireRole } from "@/components/permissions";
 
 export default function AddEditItemPage() {
@@ -349,7 +349,7 @@ function AddEditItemContent() {
                             <div className="flex items-center gap-3">
                                 {form.icon ? (
                                     <div className="accent-fill flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
-                                        <img src={iconifySvgUrl(form.icon, { color: "white", height: 24 })} alt={form.icon} width={24} height={24} />
+                                        <IconifyIcon icon={form.icon} size={24} className="text-white" />
                                     </div>
                                 ) : (
                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-dashed border-border bg-muted">

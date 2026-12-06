@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { iconifySvgUrl, autoSelectIcon } from "@/lib/iconify";
+import { autoSelectIcon } from "@/lib/iconify";
+import { IconifyIcon } from "@/components/iconify-icon";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,22 +37,11 @@ interface IconOverlayProps {
  * The parent should have `position: relative` and `overflow: hidden`.
  */
 export function IconOverlay({ icon, size = 48, className }: IconOverlayProps) {
-  const [failedIcon, setFailedIcon] = useState<string | null>(null);
-  if (!icon || icon === failedIcon) return null;
-  const url = iconifySvgUrl(icon, { color: "white", height: size });
-  if (!url) return null;
+  if (!icon) return null;
 
   return (
     <div className={cn("absolute inset-0 flex items-center justify-center pointer-events-none", className)}>
-      <img
-        src={url}
-        alt=""
-        onError={() => setFailedIcon(icon)}
-        width={size}
-        height={size}
-        className="opacity-90 drop-shadow-lg"
-        loading="lazy"
-      />
+      <IconifyIcon icon={icon} size={size} className="text-white opacity-90 drop-shadow-lg" />
     </div>
   );
 }

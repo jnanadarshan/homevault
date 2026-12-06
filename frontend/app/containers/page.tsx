@@ -28,7 +28,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ImageCropDialog } from "@/components/image-crop-dialog";
 import { PlaceholderWithIcon } from "@/components/placeholder-with-icon";
 import { IconPicker } from "@/components/icon-picker";
-import { iconifySvgUrl } from "@/lib/iconify";
+import { IconifyIcon } from "@/components/iconify-icon";
 import { PageHeader } from "@/components/page-header";
 import { DataTable } from "@/components/data-table";
 import { useIsDesktop } from "@/lib/use-media-query";
@@ -660,7 +660,7 @@ function ContainersContent() {
                             <div className="flex items-center gap-3">
                                 {newContainer.icon ? (
                                     <div className="h-10 w-10 rounded-lg bg-indigo-500 flex items-center justify-center shadow-sm">
-                                        <img src={iconifySvgUrl(newContainer.icon, { color: "white", height: 24 })} alt="" width={24} height={24} />
+                                        <IconifyIcon icon={newContainer.icon} size={24} className="text-white" />
                                     </div>
                                 ) : (
                                     <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center border border-dashed border-border">
@@ -889,7 +889,7 @@ function ContainersContent() {
                                 <div className="flex items-center gap-3">
                                     {editContainer.icon ? (
                                         <div className="h-10 w-10 rounded-lg bg-indigo-500 flex items-center justify-center shadow-sm">
-                                            <img src={iconifySvgUrl(editContainer.icon, { color: "white", height: 24 })} alt="" width={24} height={24} />
+                                            <IconifyIcon icon={editContainer.icon} size={24} className="text-white" />
                                         </div>
                                     ) : (
                                         <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center border border-dashed border-border">
