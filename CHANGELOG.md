@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Generated from the git history by `make changelog` — edit the commit messages,
 not this file.
 
+## [1.0.3] — 2026-12-08
+
+### Fixed
+
+- Allow PWA install behind Cloudflare Access and repair offline database (`96a46e4`)
+
+## [1.0.2] — 2026-12-06
+
+### Fixed
+
+- Load icons reliably and stop the icon picker dropping clicks (`a1bef77`)
+
+### Documentation
+
+- Add a GitHub wiki generated from docs/ (`658e493`)
+
 ## [1.0.0] — 2026-12-05
 
 First public release.
