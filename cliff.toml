@@ -7,6 +7,9 @@
 # Release boundaries are git tags matching `v[0-9]*` — commits made after the
 # newest tag land under [Unreleased].
 #
+# 1.0.0 is a single commit that starts the public history, so its notes are
+# written out in the template instead of being generated.
+#
 # Group headings carry an `<!-- N -->` sort prefix so they render in Keep a
 # Changelog order rather than alphabetically; the template strips it.
 
@@ -30,12 +33,28 @@ body = """
 {% else -%}
 ## [Unreleased]
 {% endif -%}
+{% if version and version == "v1.0.0" %}
+First public release.
+
+### Added
+
+- Inventory organised as floors, rooms, shelves, boxes and items, with photos, quantities, prices, expiry and warranty dates
+- Full-text search, and camera scanning of barcodes and QR box labels
+- Floor plans, segments, categories, tags and low-stock alerts
+- Room and shelf audits, with a list of missing items
+- Scheduled backups with NAS and S3 copies, restore, and CSV import and export
+- Optional login with roles, change history, and a REST API with read-only or read-write keys
+- Installable web app with offline viewing
+- Notice to admins when a newer release is out
+- Container images for `linux/amd64` and `linux/arm64`
+{%- else -%}
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group | striptags | trim | upper_first }}
 {% for commit in commits %}
 - {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }}{% if commit.breaking %} **[BREAKING]**{% endif %} (`{{ commit.id | truncate(length=7, end="") }}`)
 {%- endfor %}
 {% endfor %}
+{%- endif %}
 """
 
 footer = ""
