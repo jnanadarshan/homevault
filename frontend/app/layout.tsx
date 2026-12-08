@@ -28,7 +28,9 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#6366f1" />
-        <link rel="manifest" href="/manifest.json" />
+        {/* use-credentials: manifests are fetched without cookies by default, so an
+            auth proxy (e.g. Cloudflare Access) would redirect to its login page. */}
+        <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
         {/* Favicons — ordered largest-to-smallest so browsers pick the best fit */}
         <link rel="icon" type="image/png" href="/icon-512.png" sizes="512x512" />
         <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />

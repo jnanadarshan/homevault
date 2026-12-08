@@ -221,6 +221,16 @@ async function applySchema(): Promise<void> {
 
 // ── Low-level query helpers ───────────────────────────────────────────────────
 
+// The Asyncify build is not re-entrant: a second call made while one is suspended
+// on IndexedDB corrupts WASM memory.  Every database call goes through this queue.
+let queue: Promise<unknown> = Promise.resolve();
+
+function serialize<T>(fn: () => Promise<T>): Promise<T> {
+  const result = queue.then(fn);
+  queue = result.catch(() => {});
+  return result;
+}
+
 function requireDB(): { sqlite3: WaSQLite; db: number } {
   if (!sqlite3 || db === null) {
     throw new Error('db-wasm: database not initialised — call initDB() first');
@@ -231,13 +241,20 @@ function requireDB(): { sqlite3: WaSQLite; db: number } {
 /** Execute a SQL statement that returns no rows (DDL, INSERT, UPDATE, DELETE). */
 export async function exec(sql: string): Promise<void> {
   const { sqlite3: s, db: d } = requireDB();
-  await s.exec(d, sql);
+  await serialize(() => s.exec(d, sql));
 }
 
 /** Execute a parameterised SQL statement and return all matching rows as objects. */
-export async function query<T = EntityRow>(
+export function query<T = EntityRow>(
   sql: string,
   params: unknown[] = [],
+): Promise<T[]> {
+  return serialize(() => queryUnqueued<T>(sql, params));
+}
+
+async function queryUnqueued<T>(
+  sql: string,
+  params: unknown[],
 ): Promise<T[]> {
   const { sqlite3: s, db: d } = requireDB();
   const results: T[] = [];
@@ -270,13 +287,19 @@ export async function query<T = EntityRow>(
 }
 
 /** Execute a parameterised INSERT/UPDATE/DELETE and return the number of changed rows. */
-export async function run(
+export function run(
   sql: string,
   params: unknown[] = [],
-): Promise<{ changes: number; lastInsertRowid: number }> {
+): Promise<{ changes: number }> {
+  return serialize(() => runUnqueued(sql, params));
+}
+
+async function runUnqueued(
+  sql: string,
+  params: unknown[] = [],
+): Promise<{ changes: number }> {
   const { sqlite3: s, db: d } = requireDB();
   let changes = 0;
-  let lastInsertRowid = 0;
 
   for await (const stmt of s.statements(d, sql)) {
     for (let i = 0; i < params.length; i++) {
@@ -285,10 +308,9 @@ export async function run(
     }
     await s.step(stmt);
     changes = s.changes(d);
-    lastInsertRowid = s.last_insert_rowid(d) as number;
   }
 
-  return { changes, lastInsertRowid };
+  return { changes };
 }
 
 // ── Client metadata helpers ───────────────────────────────────────────────────
@@ -301,12 +323,11 @@ export async function getMeta(key: string): Promise<string | null> {
   return rows[0]?.value ?? null;
 }
 
+const UPSERT_META = `INSERT INTO client_meta (key, value) VALUES (?, ?)
+  ON CONFLICT(key) DO UPDATE SET value = excluded.value`;
+
 export async function setMeta(key: string, value: string): Promise<void> {
-  await run(
-    `INSERT INTO client_meta (key, value) VALUES (?, ?)
-     ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
-    [key, value],
-  );
+  await run(UPSERT_META, [key, value]);
 }
 
 // ── Bootstrapping (initial full sync from server) ────────────────────────────
@@ -324,7 +345,13 @@ export interface BootstrapData {
  * Replace all local entity tables with fresh data from the server bootstrap
  * endpoint.  Called once on first install and on explicit "re-sync" requests.
  */
-export async function bootstrapFromServer(data: BootstrapData): Promise<void> {
+export function bootstrapFromServer(data: BootstrapData): Promise<void> {
+  // Queued as one unit so no other call can join the transaction.  Only use
+  // unqueued helpers inside, or the queue deadlocks.
+  return serialize(() => replaceAll(data));
+}
+
+async function replaceAll(data: BootstrapData): Promise<void> {
   const { sqlite3: s, db: d } = requireDB();
 
   // Wrap entire bootstrap in a single transaction for atomicity.
@@ -338,7 +365,7 @@ export async function bootstrapFromServer(data: BootstrapData): Promise<void> {
     await s.exec(d, `DELETE FROM tags`);
 
     for (const item of data.items) {
-      await run(
+      await runUnqueued(
         `INSERT OR REPLACE INTO items (id,name,description,container_id,quantity,quantity_unit,quantity_min,price,currency,purchase_date,expiry_date,warranty_expiry,product_url,barcode,sku,serial_number,category,sub_category,notes,icon,archived,created_at,updated_at,client_id,client_updated_at)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         [item.id, item.name, item.description ?? null, item.container_id ?? null,
@@ -353,7 +380,7 @@ export async function bootstrapFromServer(data: BootstrapData): Promise<void> {
     }
 
     for (const c of data.containers) {
-      await run(
+      await runUnqueued(
         `INSERT OR REPLACE INTO containers (id,name,type,description,parent_id,floor_id,segment_id,code,color,notes,icon,archived,created_at,updated_at,client_id,client_updated_at)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         [c.id, c.name, c.type ?? 'room', c.description ?? null,
@@ -365,7 +392,7 @@ export async function bootstrapFromServer(data: BootstrapData): Promise<void> {
     }
 
     for (const f of data.floors) {
-      await run(
+      await runUnqueued(
         `INSERT OR REPLACE INTO floors (id,name,level,created_at,client_id,client_updated_at)
          VALUES (?,?,?,?,?,?)`,
         [f.id, f.name, f.level ?? 0, f.created_at ?? null, f.client_id ?? '', f.client_updated_at ?? 0],
@@ -373,7 +400,7 @@ export async function bootstrapFromServer(data: BootstrapData): Promise<void> {
     }
 
     for (const seg of data.segments) {
-      await run(
+      await runUnqueued(
         `INSERT OR REPLACE INTO segments (id,name,icon,color,description,created_at,client_id,client_updated_at)
          VALUES (?,?,?,?,?,?,?,?)`,
         [seg.id, seg.name, seg.icon ?? 'Warehouse', seg.color ?? '#6366f1',
@@ -382,15 +409,15 @@ export async function bootstrapFromServer(data: BootstrapData): Promise<void> {
     }
 
     for (const tag of data.tags) {
-      await run(
+      await runUnqueued(
         `INSERT OR REPLACE INTO tags (id,name,color,client_id,client_updated_at) VALUES (?,?,?,?,?)`,
         [tag.id, tag.name, tag.color ?? '#6366f1', tag.client_id ?? '', tag.client_updated_at ?? 0],
       );
     }
 
     await s.exec(d, 'COMMIT');
-    await setMeta('last_bootstrap_at', String(data.synced_at));
-    await setMeta('last_sync_at', String(data.synced_at));
+    await runUnqueued(UPSERT_META, ['last_bootstrap_at', String(data.synced_at)]);
+    await runUnqueued(UPSERT_META, ['last_sync_at', String(data.synced_at)]);
   } catch (err) {
     await s.exec(d, 'ROLLBACK');
     throw err;
